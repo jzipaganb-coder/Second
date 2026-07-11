@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAPPY BIRTHDAY 🎀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@300;400;500;600&family=Caveat:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CONFIG NOTE FOR THE PERSON SETTING THIS UP (not visible on page):
+     Set DISCORD_WEBHOOK_URL near the top of the <script> below.
+     This site needs to be served over HTTPS (GitHub Pages, Netlify,
+     Vercel, etc.) for the camera to work — opening the file directly
+     from your computer will block camera access.
+     ============================================================ */
+
+  :root{
+    --hot:#ff2f8f;
+    --hot-2:#ff5aa8;
+    --pink-500:#ff5aa8;
+    --pink-400:#ff86bf;
+    --pink-300:#ffb8d9;
+    --soft-pink:#ffd6e9;
+    --blush-100:#fff0f6;
+    --cream:#fff8fb;
+    --flash:#ffe066;
+    --ink:#3a0a24;
+    --deep:#560932;
+    --shadow: 0 18px 40px rgba(120,10,60,.28);
+  }
+
+  *{box-sizing:border-box;}
+  html, body{ height:100%; }
+  html{ overflow:hidden; }
+  body{
+    margin:0;
+    overflow:hidden;
+    background: linear-gradient(160deg, var(--hot) 0%, #ff6bb3 45%, #ffa3cf 100%);
+    background-attachment:fixed;
+    color:var(--cream);
+    font-family:'Poppins', sans-serif;
+    font-weight:300;
+  }
+
+  ::selection{ background:#fff; color:var(--hot); }
+
+  h1,h2,h3,.display{ font-family:'Fredoka', sans-serif; font-weight:700; margin:0; }
+  .script{ font-family:'Caveat', cursive; }
+  .mono{ font-family:'Space Mono', monospace; letter-spacing:.12em; text-transform:uppercase; }
+
+  a{ color:inherit; }
+  button{ font-family:inherit; cursor:pointer; }
+  textarea, input{ font-family:'Poppins', sans-serif; }
+
+  /* ---------- film rail (signature element) ---------- */
+  .rail{
+    position:fixed; top:0; bottom:0; width:22px; z-index:5;
+    background-color:rgba(86,9,50,.5);
+    background-image: radial-gradient(circle, #fff 38%, transparent 42%);
+    background-size: 22px 30px;
+    background-position:center;
+    opacity:.55;
+  }
+  .rail.left{ left:0; }
+  .rail.right{ right:0; }
+  @media (max-width:640px){ .rail{ display:none; } }
+
+  .page{
+    position:fixed;
+    inset:0;
+    padding:70px 24px 70px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:0 22px;
+    overflow-y:auto;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:scale(.97);
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .page.active{
+    opacity:1; visibility:visible; pointer-events:auto;
+    transform:scale(1);
+  }
+  .page.leaving{
+    opacity:0; transform:scale(1.03);
+  }
+  @media (max-width:640px){ .page{ margin:0; padding:56px 18px; } }
+
+  .sprocket-row{
+    width:100%;
+    max-width:640px;
+    height:16px;
+    background-color:#fff;
+    background-image: radial-gradient(circle, var(--hot) 40%, transparent 43%);
+    background-size: 20px 16px;
+    background-position:center;
+    border-radius:3px;
+    margin:0 auto 34px;
+    flex-shrink:0;
+  }
+
+  .eyebrow{
+    display:inline-block;
+    font-size:.72rem;
+    color:#fff;
+    margin-bottom:14px;
+    border:1px solid rgba(255,255,255,.55);
+    background:rgba(255,255,255,.16);
+    padding:5px 12px;
+    border-radius:999px;
+  }
+
+  .card{
+    width:100%;
+    max-width:600px;
+    background:var(--blush-100);
+    color:var(--ink);
+    border-radius:22px;
+    padding:36px 30px;
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- nav controls ---------- */
+  .nav-arrow{
+    position:fixed; top:50%; transform:translateY(-50%); z-index:20;
+    width:46px; height:46px; border-radius:50%; border:none;
+    background:rgba(255,255,255,.28);
+    color:#fff; font-size:1.4rem;
+    display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(4px);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .nav-arrow:hover{ background:rgba(255,255,255,.45); transform:translateY(-50%) scale(1.07); }
+  .nav-arrow.prev{ left:16px; }
+  .nav-arrow.next{ right:16px; }
+  .nav-arrow[disabled]{ opacity:0; pointer-events:none; }
+  @media (max-width:640px){ .nav-arrow{ width:38px; height:38px; font-size:1.1rem; } .nav-arrow.prev{ left:8px; } .nav-arrow.next{ right:8px; } }
+
+  .dot-nav{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:20;
+    display:flex; gap:9px; padding:8px 14px; border-radius:999px;
+    background:rgba(255,255,255,.22); backdrop-filter:blur(4px);
+  }
+  .dot-nav button{
+    width:8px; height:8px; border-radius:50%; border:none; background:rgba(255,255,255,.55); padding:0;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .dot-nav button.active{ background:#fff; transform:scale(1.5); }
+  @media (max-width:640px){ .dot-nav{ bottom:14px; } }
+
+  /* ---------- COVER ---------- */
+  #cover{
+    text-align:center;
+  }
+  .curtain-strip{
+    position:absolute; top:0; bottom:0; width:9%;
+    background:repeating-linear-gradient(90deg, rgba(86,9,50,.28) 0 40px, rgba(86,9,50,.08) 40px 80px);
+  }
+  .curtain-strip.l{ left:0; } .curtain-strip.r{ right:0; }
+  .marquee{
+    font-size:clamp(2.4rem, 8vw, 4.6rem);
+    line-height:1;
+    color:#fff;
+    text-shadow: 0 4px 24px rgba(86,9,50,.35);
+  }
+  .marquee span{ color:var(--flash); }
+  .cover-sub{
+    margin-top:14px; font-size:1.05rem; color:#fff; opacity:.9;
+  }
+  .flash-bulb{
+    width:64px; height:64px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, var(--flash) 55%, #b9852f 100%);
+    margin:26px auto 8px;
+    box-shadow:0 0 40px 6px rgba(255,224,102,.5);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.08);} }
+  .start-btn{
+    margin-top:30px;
+    background:#fff;
+    color:var(--hot);
+    border:none;
+    font-family:'Fredoka',sans-serif; font-weight:600;
+    font-size:1.05rem;
+    padding:16px 40px;
+    border-radius:999px;
+    box-shadow:0 10px 24px rgba(86,9,50,.35);
+    transition:transform .15s ease;
+  }
+  .start-btn:hover{ transform:translateY(-2px) scale(1.02); }
+  .coin-hint{ margin-top:14px; font-size:.75rem; color:rgba(255,255,255,.75); }
+
+  /* ---------- MESSAGE ---------- */
+  #message .card{ display:flex; flex-direction:column; max-height:74vh; overflow:hidden; }
+  #message .frame-title{ font-size:1.7rem; margin-bottom:14px; color:#fff; flex-shrink:0; }
+  .message-scroll{
+    overflow-y:auto;
+    flex:1;
+    min-height:0;
+    padding-right:16px;
+    margin-right:-16px;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  }
+  .message-scroll::-webkit-scrollbar{ width:6px; }
+  .message-scroll::-webkit-scrollbar-track{ background:transparent; }
+  .message-scroll::-webkit-scrollbar-thumb{ background:var(--pink-400); border-radius:10px; }
+  .message-scroll{ scrollbar-width:thin; scrollbar-color:var(--pink-400) transparent; }
+  #message .message-scroll p{
+    margin:0 0 20px;
+    line-height:1.9;
+    font-size:1.02rem;
+    max-width:60ch;
+  }
+  #message .message-scroll p:last-of-type{ margin-bottom:0; }
+  #message .card .sign{
+    margin-top:24px; text-align:right; font-family:'Caveat',cursive; font-size:1.7rem; color:var(--pink-500);
+  }
+  .scroll-hint{
+    text-align:center; font-size:.72rem; color:var(--pink-500); opacity:.7;
+    margin-top:12px; flex-shrink:0;
+  }
+
+  /* ---------- WISH & REACTION shared ---------- */
+  .frame-title{ font-size:1.7rem; margin-bottom:6px; color:#fff; }
+  .frame-desc{ color:#fff; opacity:.9; font-size:.92rem; margin-bottom:22px; max-width:520px; text-align:center; }
+  textarea{
+    width:100%; min-height:130px; resize:vertical;
+    border:2px solid rgba(255,79,154,.25);
+    border-radius:14px; padding:16px;
+    font-size:.98rem; color:var(--ink);
+    background:#fff;
+    outline:none;
+  }
+  textarea:focus{ border-color:var(--pink-500); }
+  .send-row{ display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap; }
+  .send-btn{
+    background:var(--pink-500); color:#fff; border:none;
+    font-family:'Fredoka',sans-serif; font-weight:600;
+    padding:13px 26px; border-radius:999px; font-size:.95rem;
+    box-shadow:0 8px 18px rgba(255,79,154,.3);
+  }
+  .send-btn:disabled{ opacity:.55; cursor:default; }
+  .status-msg{ font-size:.85rem; color:#8a3a5c; min-height:1.2em; }
+  .note-box{
+    background:rgba(255,255,255,.55);
+    border-left:3px solid var(--pink-500);
+    padding:14px 16px; border-radius:10px;
+    font-size:.9rem; line-height:1.6; margin-bottom:20px; color:#5c1c39;
+  }
+
+  /* ---------- BOOTH ---------- */
+  #booth .card{ max-width:640px; }
+  .booth-controls{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:18px; }
+  .chip{
+    border:1.5px solid rgba(255,79,154,.4);
+    background:#fff;
+    color:var(--ink);
+    padding:8px 16px; border-radius:999px; font-size:.82rem;
+  }
+  .chip.active{ background:var(--pink-500); color:#fff; border-color:var(--pink-500); }
+  .video-frame{
+    position:relative;
+    width:100%; max-width:420px; aspect-ratio:4/3;
+    margin:0 auto; border-radius:16px; overflow:hidden;
+    background:#111; box-shadow:0 8px 22px rgba(0,0,0,.25);
+  }
+  video{ width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
+  .countdown-overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka',sans-serif; font-size:5rem; color:#fff;
+    background:rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:opacity .1s;
+  }
+  .countdown-overlay.show{ opacity:1; }
+  .flash-white{
+    position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none;
+  }
+  .flash-white.go{ animation:flashpop .35s ease-out; }
+  @keyframes flashpop{ 0%{opacity:.9;} 100%{opacity:0;} }
+
+  .cam-actions{ display:flex; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .thumbs{ display:flex; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .thumbs img{ width:56px; height:42px; object-fit:cover; border-radius:6px; border:2px solid var(--pink-400); }
+
+  .caption-field{
+    width:100%; margin-top:18px; padding:12px 14px; border-radius:10px;
+    border:2px solid rgba(255,79,154,.25); font-size:.9rem; color:var(--ink);
+  }
+  .strip-preview{ margin-top:20px; text-align:center; }
+  .strip-preview canvas{ max-width:100%; border-radius:10px; box-shadow:0 10px 26px rgba(0,0,0,.25); }
+  .camera-error{ font-size:.85rem; color:#8a3a5c; text-align:center; margin-top:10px; display:none; }
+
+  /* ---------- CLOSING ---------- */
+  #closing{ text-align:center; }
+  #closing .heart{ font-size:2.4rem; animation:beat 1.6s ease-in-out infinite; }
+  @keyframes beat{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.18);} }
+  #closing p.script{ font-size:1.8rem; color:#fff; margin-top:10px; }
+  #closing .replay{
+    margin-top:26px; background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.7);
+    color:#fff; padding:10px 22px; border-radius:999px; font-size:.85rem;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  /* ---------- music toggle ---------- */
+  .music-btn{
+    position:fixed; bottom:20px; right:20px; z-index:20;
+    width:52px; height:52px; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.6);
+    background:rgba(86,9,50,.55);
+    backdrop-filter: blur(6px);
+    color:#fff;
+    font-size:1.3rem;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 20px rgba(86,9,50,.35);
+    transition:transform .15s ease;
+  }
+  .music-btn:hover{ transform:scale(1.06); }
+  .music-btn .bars{ display:flex; gap:3px; align-items:flex-end; height:16px; }
+  .music-btn .bars span{
+    width:3px; background:var(--pink-400); border-radius:2px;
+    animation:eq 0.9s ease-in-out infinite;
+  }
+  .music-btn .bars span:nth-child(1){ height:6px; animation-delay:0s; }
+  .music-btn .bars span:nth-child(2){ height:16px; animation-delay:.15s; }
+  .music-btn .bars span:nth-child(3){ height:10px; animation-delay:.3s; }
+  .music-btn.paused .bars span{ animation-play-state:paused; height:4px !important; }
+  @keyframes eq{ 0%,100%{ transform:scaleY(.4);} 50%{ transform:scaleY(1);} }
+  @media (max-width:640px){ .music-btn{ bottom:16px; right:16px; width:46px; height:46px; } }
+</style>
+</head>
+<body>
+
+<div class="rail left"></div>
+<div class="rail right"></div>
+<button class="nav-arrow prev" id="prevArrow" onclick="prevSection()" aria-label="previous">‹</button>
+<button class="nav-arrow next" id="nextArrow" onclick="nextSection()" aria-label="next">›</button>
+<nav class="dot-nav" id="dotNav"></nav>
+
+<!-- background music: place a file named "music.mp3" in the same folder as this html file -->
+<audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" aria-label="toggle music">
+  <span class="bars"><span></span><span></span><span></span></span>
+</button>
+
+<!-- ================= COVER ================= -->
+<section id="cover" class="page active">
+  <div class="curtain-strip l"></div>
+  <div class="curtain-strip r"></div>
+  <div class="eyebrow mono">now showing</div>
+  <h1 class="marquee">HAPPY<br><span>BIRTHDAY</span></h1>
+  <div class="flash-bulb"></div>
+  <p class="cover-sub">a lil machine i built you, para sa birthday mo</p>
+  <button class="start-btn" onclick="playMusic(); goTo(1)">press start ▸</button>
+  <p class="coin-hint">tap the button, or use the arrows — walang kailangang barya</p>
+</section>
+
+<!-- ================= MESSAGE ================= -->
+<section id="message" class="page">
+  <div class="sprocket-row"></div>
+  <div class="eyebrow mono">first — the message</div>
+  <div class="card">
+    <h2 class="frame-title">before anything else...</h2>
+    <div class="message-scroll">
+    <p>Haiii yabbbbbbb, second gift ko na to, hehe — syempre kasi special talaga you sakin kaya todo gift. I just want to say HAPPY HAPPY BIRTHDAY po, yabyab. It's been a hell of a journey na pagiging close natin, kahit 2-3 months pa lang — may kilig, may kaabnormalan, may away, may tampuhan, at marami pang iba, at lahat ng yun, tinatreasure ko. So don't think na this friendship for me is just a normal one na madali kong makakalimutan — no. Actually, this friendship is super important sakin. Ikaw yung kasama ko sa marami sa mga first times ko — first time mag-confess, makipag-call, maging safe zone, at marami pa — alam ko na alam mo naman kung ano yung mga yun.</p>
+    <p>Is it okay na tawagin kitang "yab"? Hindi dahil nasanay lang ako — gusto ko lang malaman yung honest thoughts mo dun. Minsan nafefeel ko na naiirita ka kapag tinatawag kita nun, pero alam kong overthinking ko lang yun.</p>
+    <p>Our friendship is strong as hell kaya di ito natitibag — ikaw pa mismo ang nagsabi non, HAHAHAH. Again, happy happy birthday yabyabo — I will never leave your side until you find the one for you. Sinabi ko na yan ng ilang beses, pero sasabihin ko pa ulit kahit ilang beses pa kailangan.</p>
+    <p>Please 'wag mo 'ko pagsawaan, HAHAHA. My only concern about you: please kumain ka, po — paano kung mawala ako, walang magpipilit sa'yo kumain. Please start eating more, and drink water lagi. Pag umuulan, maligo agad pag-uwi. And please, don't ever get into trouble.</p>
+    <p>I'm so, so proud of the person you're becoming, Cai. Buong tiwala ako na kahit ano pang mangyari, kaya mo yan — at nandito lang ako, tulad ng dati, tulad ng laging pangako ko sayo.</p>
+    <p>Btw, do you have someone you like? I was planning to send you some chocolates pero natandaan ko, di ko pala alam address mo, at hindi pa naman tayo ganun katagal mag-kakilala to send those, HAHAHAHA.</p>
+    <p>Btw sorry for calling you "yab" and making everyone think may something behind that — HWHAHAHA, suureyyy. At the time na ginagawa ko 'to, medyo hindi kami sigurado kung okay pa kami — parang hindi na nababalik yung old/dating relationship natin, idk what our situation is today (July 25), or when I send this gift. I hope everything went okay — future us did something good, sana.</p>
+    <p class="sign">-shedieee</p>
+    </div>
+    <p class="scroll-hint">scroll for more ↓</p>
+  </div>
+</section>
+
+<!-- ================= WISH ================= -->
+<section id="wish" class="page">
+  <div class="sprocket-row"></div>
+  <div class="eyebrow mono">Wish — make a wish</div>
+  <h2 class="frame-title">okay, your turn</h2>
+  <p class="frame-desc">Before the suprise part type a birthday wish. Anything. 🎀</p>
+  <div class="card">
+    <textarea id="wishText" placeholder="dear future me / i wish something like that po. Btw suprise next page"></textarea>
+    <div class="send-row">
+      <button class="send-btn" onclick="sendWish()">send my wish</button>
+      <span class="status-msg" id="wishStatus"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BOOTH ================= -->
+<section id="booth" class="page">
+  <div class="sprocket-row"></div>
+  <div class="eyebrow mono">Suprise — smile</div>
+  <h2 class="frame-title">An actual photobooth</h2>
+  <p class="frame-desc">Pick your strip length and a filter, then hit start — may 3-second countdown bawat shot.</p>
+  <div class="card">
+    <div class="booth-controls" id="countChips">
+      <button class="chip active" data-count="4">4 photos</button>
+      <button class="chip" data-count="5">5 photos</button>
+    </div>
+    <div class="booth-controls" id="filterChips">
+      <button class="chip active" data-filter="none">classic</button>
+      <button class="chip" data-filter="bw">black & white</button>
+      <button class="chip" data-filter="sepia">sepia</button>
+      <button class="chip" data-filter="pink">pink flash</button>
+    </div>
+
+    <div class="video-frame" id="videoFrame">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="flash-white" id="flashWhite"></div>
+      <div class="countdown-overlay" id="countdownOverlay">3</div>
+    </div>
+    <p class="camera-error" id="camError">Couldn't turn on the camera — check that this page has permission to use it (and that it's open over https://).</p>
+
+    <div class="cam-actions">
+      <button class="send-btn" id="camStartBtn" onclick="startCamera()">turn on camera</button>
+      <button class="send-btn" id="sessionBtn" style="display:none" onclick="startSession()">start booth session</button>
+      <button class="chip" id="retakeBtn" style="display:none" onclick="resetSession()">retake all</button>
+    </div>
+
+    <div class="thumbs" id="thumbs"></div>
+
+    <div id="stripSection" style="display:none">
+      <input class="caption-field" id="captionInput" maxlength="40" placeholder="caption for the strip (optional) — e.g. tomboy era? bff era?">
+      <div class="strip-preview">
+        <canvas id="stripCanvas"></canvas>
+      </div>
+      <div class="cam-actions">
+        <button class="chip" onclick="downloadStrip()">download strip</button>
+        <button class="send-btn" id="sendPhotoBtn" onclick="sendStripToDiscord()">send to shedieee</button>
+      </div>
+      <p class="status-msg" id="stripStatus"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REACTION ================= -->
+<section id="reaction" class="page">
+  <div class="sprocket-row"></div>
+  <div class="eyebrow mono">frame 04 — your reaction</div>
+  <h2 class="frame-title">last one, promise</h2>
+  <div class="card">
+    <div class="note-box">
+      Totoo lang — nung ginagawa ko 'to (July 7), hindi kopa sigurado kung okay pa us. Tinapos ko this by July 11 kahit di ko pa alam kung ano nangyari satin dalawa noon. So kung nagbabasa ka na nito ngayon — kumusta na tayo? Ano nangyari sa mga araw na yun? include that po sa magiging message mo here. '
+    </div>
+    <textarea id="reactionText" placeholder="how'd the booth feel? kumusta na tayo? sorry if paulet ulet na website haha shedieee..."></textarea>
+    <div class="send-row">
+      <button class="send-btn" onclick="sendReaction()">send my reaction</button>
+      <span class="status-msg" id="reactionStatus"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLOSING ================= -->
+<section id="closing" class="page">
+  <div class="sprocket-row"></div>
+  <div class="heart">🎀</div>
+  <p class="script">happy happy birthday, yab / nicsilog.<br>tombits.</p>
+  <button class="replay" onclick="goTo(0)">watch it again from the top</button>
+</section>
+
+<script>
+/* =========================================================
+   CONFIG — paste your Discord webhook URL below, in quotes.
+   ========================================================= */
+const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1521995319070556193/Gw1Z92JuMFqaczDq7PNU0OWFptolIkr9t086NmqUCPsi_EVa9BZ3nlj1slF_jd5Vn0ld";
+
+function webhookReady(){
+  return DISCORD_WEBHOOK_URL && DISCORD_WEBHOOK_URL.startsWith("https://discord.com/api/webhooks/");
+}
+
+async function postJSON(payload){
+  if(!webhookReady()) throw new Error("webhook not configured");
+  const res = await fetch(DISCORD_WEBHOOK_URL, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(payload)
+  });
+  if(!res.ok) throw new Error("bad response " + res.status);
+}
+
+async function postForm(formData){
+  if(!webhookReady()) throw new Error("webhook not configured");
+  const res = await fetch(DISCORD_WEBHOOK_URL, { method:"POST", body: formData });
+  if(!res.ok) throw new Error("bad response " + res.status);
+}
+
+/* ---------- MUSIC ---------- */
+const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+let musicStarted = false;
+
+function playMusic(){
+  bgMusic.volume = 0.55;
+  bgMusic.play().then(()=>{
+    musicStarted = true;
+    musicBtn.classList.remove('paused');
+  }).catch(()=>{ /* file missing or blocked, ignore quietly */ });
+}
+
+function toggleMusic(){
+  if(!musicStarted){ playMusic(); return; }
+  if(bgMusic.paused){
+    bgMusic.play();
+    musicBtn.classList.remove('paused');
+  }else{
+    bgMusic.pause();
+    musicBtn.classList.add('paused');
+  }
+}
+
+/* ---------- NAVIGATION (paginated, no free scroll) ---------- */
+const pages = Array.from(document.querySelectorAll('.page'));
+const dotNav = document.getElementById('dotNav');
+const prevArrow = document.getElementById('prevArrow');
+const nextArrow = document.getElementById('nextArrow');
+let currentIndex = 0;
+let transitioning = false;
+
+pages.forEach((p, i)=>{
+  const dot = document.createElement('button');
+  dot.setAttribute('aria-label', p.id);
+  if(i === 0) dot.classList.add('active');
+  dot.addEventListener('click', ()=> goTo(i));
+  dotNav.appendChild(dot);
+});
+
+function updateNav(){
+  Array.from(dotNav.children).forEach((d,i)=> d.classList.toggle('active', i===currentIndex));
+  prevArrow.disabled = currentIndex === 0;
+  nextArrow.disabled = currentIndex === pages.length - 1;
+}
+
+function goTo(index){
+  if(index < 0 || index >= pages.length || index === currentIndex || transitioning) return;
+  transitioning = true;
+  const outgoing = pages[currentIndex];
+  const incoming = pages[index];
+
+  outgoing.classList.add('leaving');
+  incoming.classList.add('active');
+  currentIndex = index;
+  updateNav();
+
+  setTimeout(()=>{
+    outgoing.classList.remove('active','leaving');
+    transitioning = false;
+  }, 400);
+}
+
+function nextSection(){ goTo(currentIndex + 1); }
+function prevSection(){ goTo(currentIndex - 1); }
+
+document.addEventListener('keydown', (e)=>{
+  const tag = document.activeElement.tagName;
+  if(tag === 'TEXTAREA' || tag === 'INPUT') return;
+  if(e.key === 'ArrowRight' || e.key === 'ArrowDown'){ nextSection(); }
+  if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ prevSection(); }
+});
+
+let touchStartY = null;
+let touchStartTarget = null;
+document.addEventListener('touchstart', (e)=>{
+  touchStartY = e.touches[0].clientY;
+  touchStartTarget = e.target;
+}, { passive:true });
+document.addEventListener('touchend', (e)=>{
+  if(touchStartY === null) return;
+  const blocked = touchStartTarget && touchStartTarget.closest && touchStartTarget.closest('textarea, input, .video-frame, .strip-preview, .thumbs');
+  if(blocked){ touchStartY = null; return; }
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  if(Math.abs(dy) > 70){ dy > 0 ? nextSection() : prevSection(); }
+  touchStartY = null;
+}, { passive:true });
+
+updateNav();
+
+/* ---------- WISH ---------- */
+async function sendWish(){
+  const text = document.getElementById('wishText').value.trim();
+  const status = document.getElementById('wishStatus');
+  if(!text){ status.textContent = "write something first 🎀"; return; }
+  status.textContent = "sending...";
+  try{
+    await postJSON({ embeds:[{ title:"🎀 a wish from yab", description:text, color:0xff4f9a }] });
+    status.textContent = "sent! 💌";
+  }catch(e){
+    status.textContent = "couldn't send that through — try again in a bit.";
+  }
+}
+
+/* ---------- REACTION ---------- */
+async function sendReaction(){
+  const text = document.getElementById('reactionText').value.trim();
+  const status = document.getElementById('reactionStatus');
+  if(!text){ status.textContent = "type something first 🎀"; return; }
+  status.textContent = "sending...";
+  try{
+    await postJSON({ embeds:[{ title:"📸 yab's reaction", description:text, color:0xffd166 }] });
+    status.textContent = "sent! thank you 🩷";
+  }catch(e){
+    status.textContent = "couldn't send that through — try again in a bit.";
+  }
+}
+
+/* ---------- BOOTH ---------- */
+const PHOTO_W = 480, PHOTO_H = 360;
+let stream = null;
+let selectedCount = 4;
+let selectedFilter = "none";
+let photos = [];
+
+const filterCSS = {
+  none: "none",
+  bw: "grayscale(1) contrast(1.1)",
+  sepia: "sepia(0.6) contrast(1.05) saturate(1.1)",
+  pink: "saturate(1.3) hue-rotate(-6deg) brightness(1.05) contrast(1.05)"
+};
+
+document.getElementById('countChips').addEventListener('click', e=>{
+  if(e.target.dataset.count){
+    document.querySelectorAll('#countChips .chip').forEach(c=>c.classList.remove('active'));
+    e.target.classList.add('active');
+    selectedCount = parseInt(e.target.dataset.count, 10);
+  }
+});
+document.getElementById('filterChips').addEventListener('click', e=>{
+  if(e.target.dataset.filter){
+    document.querySelectorAll('#filterChips .chip').forEach(c=>c.classList.remove('active'));
+    e.target.classList.add('active');
+    selectedFilter = e.target.dataset.filter;
+  }
+});
+
+async function startCamera(){
+  const errBox = document.getElementById('camError');
+  errBox.style.display = "none";
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"user" }, audio:false });
+    document.getElementById('video').srcObject = stream;
+    document.getElementById('camStartBtn').style.display = "none";
+    document.getElementById('sessionBtn').style.display = "inline-block";
+  }catch(e){
+    errBox.style.display = "block";
+  }
+}
+
+async function startSession(){
+  photos = [];
+  document.getElementById('thumbs').innerHTML = "";
+  document.getElementById('sessionBtn').style.display = "none";
+  document.getElementById('stripSection').style.display = "none";
+  for(let i=0;i<selectedCount;i++){
+    await countdownAndCapture();
+  }
+  document.getElementById('retakeBtn').style.display = "inline-block";
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); }
+  buildStrip();
+  document.getElementById('stripSection').style.display = "block";
+}
+
+function countdownAndCapture(){
+  return new Promise(resolve=>{
+    const overlay = document.getElementById('countdownOverlay');
+    let n = 3;
+    overlay.textContent = n;
+    overlay.classList.add('show');
+    const tick = setInterval(()=>{
+      n--;
+      if(n > 0){
+        overlay.textContent = n;
+      }else{
+        clearInterval(tick);
+        overlay.classList.remove('show');
+        capturePhoto();
+        resolve();
+      }
+    }, 700);
+  });
+}
+
+function capturePhoto(){
+  const video = document.getElementById('video');
+  const flash = document.getElementById('flashWhite');
+  flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+
+  const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+  const targetAspect = PHOTO_W / PHOTO_H;
+  let sx, sy, sw, sh;
+  if(vw / vh > targetAspect){
+    sh = vh; sw = vh * targetAspect; sx = (vw - sw)/2; sy = 0;
+  }else{
+    sw = vw; sh = vw / targetAspect; sx = 0; sy = (vh - sh)/2;
+  }
+
+  const c = document.createElement('canvas');
+  c.width = PHOTO_W; c.height = PHOTO_H;
+  const ctx = c.getContext('2d');
+  ctx.filter = filterCSS[selectedFilter];
+  // mirror to match the preview
+  ctx.translate(PHOTO_W, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, PHOTO_W, PHOTO_H);
+
+  if(selectedFilter === "pink"){
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle = "rgba(255,79,154,0.10)";
+    ctx.fillRect(0,0,PHOTO_W,PHOTO_H);
+  }
+
+  const dataUrl = c.toDataURL('image/jpeg', 0.92);
+  photos.push(dataUrl);
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  document.getElementById('thumbs').appendChild(img);
+}
+
+function resetSession(){
+  photos = [];
+  document.getElementById('thumbs').innerHTML = "";
+  document.getElementById('stripSection').style.display = "none";
+  document.getElementById('retakeBtn').style.display = "none";
+  document.getElementById('camStartBtn').style.display = "inline-block";
+  document.getElementById('sessionBtn').style.display = "none";
+}
+
+document.getElementById('captionInput').addEventListener('input', ()=>{ if(photos.length) buildStrip(); });
+
+function buildStrip(){
+  const gap = 16, pad = 26, sprocket = 18;
+  const w = PHOTO_W + pad*2 + sprocket*2;
+  const headerH = 66, footerH = 78;
+  const h = headerH + photos.length*PHOTO_H + (photos.length-1)*gap + footerH + pad*2;
+
+  const canvas = document.getElementById('stripCanvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // background
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0, "#ffb6d5");
+  grad.addColorStop(1, "#ff8fbd");
+  ctx.fillStyle = grad;
+  roundRect(ctx, 0, 0, w, h, 20); ctx.fill();
+
+  // sprockets
+  ctx.fillStyle = "#fff6f8";
+  const holeR = 5;
+  for(let y = 24; y < h-24; y += 26){
+    ctx.beginPath(); ctx.arc(sprocket/2 + 6, y, holeR, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w - sprocket/2 - 6, y, holeR, 0, Math.PI*2); ctx.fill();
+  }
+
+  // header
+  ctx.fillStyle = "#5c1c39";
+  ctx.font = "700 22px Fredoka, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("YAB'S PHOTOBOOTH", w/2, 40);
+
+  // photos
+  let y = headerH;
+  const x = (w - PHOTO_W)/2;
+  photos.forEach((src, i)=>{
+    const img = new Image();
+    img.src = src;
+    ctx.save();
+    ctx.fillStyle = "#fff";
+    ctx.shadowColor = "rgba(0,0,0,.2)";
+    ctx.shadowBlur = 6;
+    ctx.fillRect(x-6, y-6, PHOTO_W+12, PHOTO_H+12);
+    ctx.restore();
+    ctx.drawImage(img, x, y, PHOTO_W, PHOTO_H);
+    y += PHOTO_H + gap;
+  });
+
+  // footer
+  const caption = document.getElementById('captionInput').value.trim();
+  ctx.fillStyle = "#5c1c39";
+  ctx.font = "600 16px 'Caveat', cursive";
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  ctx.font = "600 20px 'Caveat', cursive";
+  ctx.fillText(caption ? caption : "made with love, from shedieee", w/2, h - footerH + 26);
+  ctx.font = "400 13px 'Space Mono', monospace";
+  ctx.fillText(dateStr, w/2, h - footerH + 50);
+
+  // redraw once images are actually loaded (first paint may race)
+  if(photos.some(src=>{ const im=new Image(); im.src=src; return !im.complete; })){
+    setTimeout(buildStrip, 60);
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+function downloadStrip(){
+  const canvas = document.getElementById('stripCanvas');
+  const link = document.createElement('a');
+  link.download = "yabs-photobooth-strip.png";
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+async function sendStripToDiscord(){
+  const status = document.getElementById('stripStatus');
+  const canvas = document.getElementById('stripCanvas');
+  status.textContent = "sending...";
+  const caption = document.getElementById('captionInput').value.trim();
+  const messageLine = caption
+    ? `📸 yab's photobooth strip is here! her caption: "${caption}"`
+    : "📸 yab's photobooth strip is here!";
+  canvas.toBlob(async (blob)=>{
+    try{
+      const fd = new FormData();
+      fd.append('payload_json', JSON.stringify({ content: messageLine }));
+      fd.append('files[0]', blob, 'yabs-photobooth-strip.png');
+      await postForm(fd);
+      status.textContent = "sent! 🎀";
+    }catch(e){
+      status.textContent = "couldn't send that through — try downloading it instead.";
+    }
+  }, 'image/png');
+}
+</script>
+</body>
+</html>
